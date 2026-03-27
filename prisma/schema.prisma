@@ -1,0 +1,125 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum UserRole {
+  DONOR
+  BENEFICIARY
+  PROJECT_ADMIN
+  SUPER_ADMIN
+}
+
+enum Demographic {
+  CHILDREN_AND_YOUTH
+  WOMEN_AND_GIRLS
+  REFUGEES
+  ELDERLY
+  DISABLED_PERSONS
+  STUDENTS
+  GENERAL_POPULATION
+}
+
+enum ProjectStatus {
+  UPCOMING
+  ONGOING
+  FINISHED
+}
+
+enum DonationStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      UserRole @default(DONOR)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  donations Donation[]
+  projects  Project[]
+}
+
+model Project {
+  id          String      @id @default(uuid())
+  fullName    String
+  regNumber   String @unique
+  title       String
+  category    String
+  amount      Float
+  statement   String
+  beneficiary Int
+  demographic Demographic @default(GENERAL_POPULATION)
+  location    String
+  startDate   DateTime
+  endDate     DateTime
+  adminId     String
+  admin       User       @relation(fields: [adminId], references: [id])
+  openData    Boolean     @default(false)
+  status      ProjectStatus @default(UPCOMING)
+
+  donations Donation[]
+  beneficiaries Beneficiary[]
+  deliveries Delivery[]
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Donation {
+  id          String    @id @default(uuid())
+  amount      Float
+  status      DonationStatus @default(PENDING)
+  donorName   String?
+  donorEmail  String?
+  donorId     String?
+  donor       User?      @relation(fields: [donorId], references: [id])
+  projectId   String
+  project     Project    @relation(fields: [projectId], references: [id])
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Beneficiary {
+  id                  String   @id @default(uuid())
+  fullName            String
+  email               String   @unique
+  phone               String
+  state               String
+  address             String
+  socialHandle        String
+  itemsApplyingFor    String
+  reasonsForApplying  String
+  supportingDocuments String?
+  agreement           Boolean  @default(false)
+  projectId           String
+  project             Project    @relation(fields: [projectId], references: [id])
+
+  deliveries Delivery[]
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Delivery {
+  id               String   @id @default(uuid())
+  projectId        String
+  project          Project    @relation(fields: [projectId], references: [id])
+  beneficiaryId    String
+  beneficiary      Beneficiary @relation(fields: [beneficiaryId], references: [id])
+  proofOfDelivery  String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
