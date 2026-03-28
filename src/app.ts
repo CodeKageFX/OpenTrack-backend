@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors"
 import helmet from "helmet";
+import authRouter from "./routes/auth.routes";
 
 // Middleware
 const app = express()
@@ -15,6 +16,7 @@ app.get("/health", (req, res)=> {
 })
 
 // Routes
+app.use("/auth", authRouter)
 
 // Export app
 
