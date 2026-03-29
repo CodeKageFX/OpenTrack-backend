@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma";
 import { UserRole } from "../generated/prisma/enums";
