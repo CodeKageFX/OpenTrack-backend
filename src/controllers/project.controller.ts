@@ -48,12 +48,23 @@ if (missingFields.length > 0) {
     throw new AppError(`Missing required fields: ${missingFields.join(", ")}`, 400)
 }
 
+        const startDate = new Date(data.timeline.start)
+        const endDate = new Date(data.timeline.end)
+
+        if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+            throw new AppError("timeline.start and timeline.end must be valid dates", 400)
+        }
+
+        if (endDate < startDate) {
+            throw new AppError("timeline.end must be after timeline.start", 400)
+        }
+
         const formattedData = {
             ...data,
             timeline: {
                 ...data.timeline,
-                start: new Date(data.timeline.start),
-                end: new Date(data.timeline.end)
+                start: startDate,
+                end: endDate
             }
         }
 
