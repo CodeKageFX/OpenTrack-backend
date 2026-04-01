@@ -47,7 +47,7 @@ export async function getCurrentUser(req: Request, res: Response, next: NextFunc
         const id = String(req.user?.id)
         const currentUser = await AuthServices.getCurrentUser(id)
 
-        if(!currentUser) throw new AppError("User no longer exist", 401)
+        if(!currentUser) throw new AppError("User no longer exist", 404)
 
         res.status(200).json({message: `User ${currentUser.email} found`, result: currentUser})
     }

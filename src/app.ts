@@ -3,6 +3,7 @@ import cors from "cors"
 import helmet from "helmet";
 import authRouter from "./routes/auth.routes";
 import { errorHandler } from "./middleware/errorHandler";
+import projectRouter from "./routes/project.routes";
 
 // Middleware
 const app = express()
@@ -18,7 +19,7 @@ app.get("/health", (req, res)=> {
 
 // Routes
 app.use("/auth", authRouter)
-
+app.use("/projects", projectRouter)
 
 
 //middleware
