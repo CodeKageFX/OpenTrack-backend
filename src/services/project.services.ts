@@ -46,8 +46,8 @@ export async function createProjects(
     return await prisma.project.create({
         data: {
             fullName: data.identity.full_name,
-            regNumber: data.identity.regNumber,
-            document: data.identity.document,
+            regNumber: data.identity.regNumber?.trim() || null,
+            document: data.identity.document?.trim() || null,
             title: data.project.title,
             category: data.project.category,
             amount: data.project.amount,
