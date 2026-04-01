@@ -60,22 +60,23 @@ model User {
 }
 
 model Project {
-  id          String      @id @default(uuid())
+  id          String        @id @default(uuid())
   fullName    String
-  regNumber   String @unique
+  regNumber   String?       @unique
+  document    String?
   title       String
   category    String
   amount      Float
   statement   String
   beneficiary Int
-  demographic Demographic @default(GENERAL_POPULATION)
+  demographic Demographic    @default(GENERAL_POPULATION)
   location    String
   startDate   DateTime
   endDate     DateTime
   adminId     String
-  admin       User       @relation(fields: [adminId], references: [id])
-  openData    Boolean     @default(false)
-  status      ProjectStatus @default(UPCOMING)
+  admin       User           @relation(fields: [adminId], references: [id])
+  openData    Boolean        @default(false)
+  status      ProjectStatus  @default(UPCOMING)
 
   donations Donation[]
   beneficiaries Beneficiary[]
