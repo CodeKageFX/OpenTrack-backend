@@ -58,7 +58,7 @@ export async function createProjects(
             startDate: new Date(data.timeline.start),
             endDate: new Date(data.timeline.end),
             openData: data.agreement,
-            verificationStatus: data.verification ?? "PENDING",
+            verificationStatus: "PENDING",
             status: data.status ?? "UPCOMING",
             adminId
         }
