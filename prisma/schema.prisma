@@ -76,6 +76,7 @@ model Project {
   adminId     String
   admin       User           @relation(fields: [adminId], references: [id])
   openData    Boolean        @default(false)
+  slug        String         @unique
   status      ProjectStatus  @default(UPCOMING)
 
   donations Donation[]

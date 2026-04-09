@@ -3,6 +3,7 @@ import { verifyToken } from "../services/auth.services";
 import { AppError } from "../lib/AppError";
 
 import { TokenPayload } from "../types/definitions";
+import { prisma } from "../lib/prisma";
 
 declare global {
     namespace Express {
@@ -12,11 +13,11 @@ declare global {
     }
 }
 
-export function authenticate(
+export async function authenticate(
   req: Request,
   _res: Response,
   next: NextFunction,
-): void {
+): Promise<void> {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer "))
@@ -27,6 +28,9 @@ export function authenticate(
   if (!token) return next(new AppError("No token provided", 401))
 
   const payload = verifyToken(token);
+
+  const user = await prisma.user.findUnique({ where: {id: payload.id} })
+  if (!user) throw new AppError("User no longer exists. Login again.", 401);
 
   req.user = payload;
 

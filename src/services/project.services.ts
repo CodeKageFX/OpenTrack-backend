@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma";
 import { Demographic, Project, ProjectStatus } from "../generated/prisma/client";
+import { generateSnug } from "../lib/slug";
 
 type Verification = "PENDING" | "VERIFIED" | "REJECTED"
 
@@ -59,8 +60,54 @@ export async function createProjects(
             endDate: new Date(data.timeline.end),
             openData: data.agreement,
             verificationStatus: "PENDING",
-            status: data.status ?? "UPCOMING",
-            adminId
+            status: "UPCOMING",
+            adminId,
+            slug: generateSnug(data.project.title)
         }
     })
+}
+
+export async function getProjectsById(slug: string): Promise<Project> {
+    const project = await prisma.project.findUnique({
+        where: { slug }
+    })
+
+    if (!project) {
+        throw new Error("Project not found")
+    }
+
+    return project
+}
+
+export async function deleteProjectById(id: string): Promise<Project> {
+    return await prisma.project.delete({
+        where: { id }
+    })
+}
+
+export async function verifyProject(id: string): Promise<Project> {
+    try {
+        return await prisma.project.update({
+            where: { id },
+            data: {
+                verificationStatus: "VERIFIED"
+            }
+        })
+    } catch {
+        throw new Error("Project not found")
+    }
+
+}
+
+export async function rejectProject(id: string): Promise<Project> {
+    try {
+        return await prisma.project.update({
+            where: { id },
+            data: {
+                verificationStatus: "REJECTED"
+            }
+        })
+    } catch {
+        throw new Error("Project not found")
+    }
 }
